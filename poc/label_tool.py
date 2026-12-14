@@ -14,6 +14,9 @@
 3) stats: これまでのラベルの数と、候補の採用率を表示する
     python label_tool.py stats
 
+4) 候補の学習: ラベルが増えたら candidate_model.py で学習と検証をする。以後の serve は学習済みモデルで候補を選ぶ
+    python candidate_model.py train
+
 ラベルの種類（CATEGORIES）は下で定義している。増やしたいときはここに足す。
 切り抜き（クリップ）は results/<動画名>/clips/ に mp4 で保存する。元動画と同じく PC の外には出さない。
 """
@@ -79,7 +82,7 @@ def prepare(video: Path, out: Path, fps: float) -> None:
     frames.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     if not (frames / "report.json").exists():
-        print("1/3 フレームを切り出しています…")
+        print("1/4 フレームを切り出しています…")
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", f"fps={fps},scale=1280:720", "-q:v", "4",
              str(frames / "frame_%06d.jpg")],
@@ -90,20 +93,58 @@ def prepare(video: Path, out: Path, fps: float) -> None:
                   "frames": [{"file": f, "at_sec": round(i / fps, 3)} for i, f in enumerate(files)]}
         (frames / "report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
     else:
-        print("1/3 フレームは切り出し済みです")
-    print("2/3 HUD を読み取っています…")
+        print("1/4 フレームは切り出し済みです")
+    print("2/4 HUD を読み取っています…")
     subprocess.run([sys.executable, str(HERE / "hud_read.py"), str(frames), "--out", str(hud)], check=True)
-    print("3/3 前進・後退を推定しています（動画の長さの数割の時間がかかります）…")
+    print("3/4 前進・後退を推定しています（動画の長さの数割の時間がかかります）…")
     subprocess.run([sys.executable, str(HERE / "movement_read.py"), str(video), "--hud", str(hud), "--out", str(movement)], check=True)
+    print("4/4 画面上の敵・味方の量を数えています…")
+    from candidate_model import scene_features
+
+    scene_features(frames, out / "scene.jsonl")
     print(f"完了（{time.perf_counter() - started:.0f}秒）。次は: python label_tool.py serve \"{video}\"")
 
 
 # ---------------------------------------------------------------- candidates
 
 
-def load_candidates(hud_dir: Path | None, movement_dir: Path | None, retreat_thr: float, advance_thr: float) -> list[dict]:
+def model_candidates(results_dir: Path) -> list[dict] | None:
+    """学習済みモデル（candidate_model.py train で作る）があれば、それで前進・後退の候補を出す。"""
+    model_path = HERE / "results" / "model" / "candidate_model.json"
+    needed = [results_dir / "hud" / "frames.jsonl", results_dir / "movement" / "motion.jsonl", results_dir / "frames_3fps" / "report.json"]
+    if not model_path.exists() or not all(p.exists() for p in needed):
+        return None
+    import numpy as np
+
+    from candidate_model import build_windows, predict
+
+    model = json.loads(model_path.read_text(encoding="utf-8"))
+    windows = [w for w in build_windows(results_dir) if w["has_motion"] and w["features"]["play_ratio"] >= 0.5]
+    if not windows:
+        return []
+    probs = predict(model, np.array([[w["features"][k] for k in model["features"]] for w in windows], dtype=float))
     cands: list[dict] = []
-    if movement_dir and (movement_dir / "windows.json").exists():
+    for w, p in zip(windows, probs):
+        if p < model["cutoff"]:
+            continue
+        label = "advance" if w["features"]["score"] > 0 else "retreat"
+        last = cands[-1] if cands else None
+        if last and last["label"] == label and abs(last["end"] - w["start"]) < 0.01:
+            last["end"] = w["end"]
+            last["score"] = round(max(last["score"], float(p)), 3)
+        else:
+            cands.append({"kind": "movement", "category": "movement", "label": label, "start": w["start"], "end": w["end"],
+                          "score": round(float(p), 3)})
+    return cands
+
+
+def load_candidates(hud_dir: Path | None, movement_dir: Path | None, retreat_thr: float, advance_thr: float,
+                    results_dir: Path | None = None) -> list[dict]:
+    cands: list[dict] = []
+    learned = model_candidates(results_dir) if results_dir else None
+    if learned is not None:
+        cands.extend(learned)
+    elif movement_dir and (movement_dir / "windows.json").exists():
         windows = json.loads((movement_dir / "windows.json").read_text(encoding="utf-8"))
         cur = None
         for w in windows + [None]:
@@ -122,6 +163,8 @@ def load_candidates(hud_dir: Path | None, movement_dir: Path | None, retreat_thr
                     cur["score"] = round((cur["score"] + w["score"]) / 2, 3)
     if hud_dir and (hud_dir / "events.json").exists():
         for e in json.loads((hud_dir / "events.json").read_text(encoding="utf-8")):
+            if e["type"] == "hp_drop":
+                continue  # 被弾はラベルとしてほとんど使われなかったので候補には出さない（候補を絞る特徴量としてだけ使う）
             cat, label = HUD_EVENT_CATEGORY.get(e["type"], ("other", ""))
             if e["type"] == "skill_used":
                 label = SLOT_LABEL.get(e.get("slot", ""), "other")
@@ -322,7 +365,9 @@ def serve(args) -> None:
     movement = args.movement or (results / "movement")
     labels_path = args.labels or (HERE / "labels" / f"{stem}.json")
     cands = load_candidates(hud if hud.exists() else None, movement if movement.exists() else None,
-                            args.retreat_threshold, args.advance_threshold)
+                            args.retreat_threshold, args.advance_threshold, results_dir=results)
+    learned = any(c["kind"] == "movement" for c in cands) and (HERE / "results" / "model" / "candidate_model.json").exists()
+    print("前進・後退の候補: " + ("学習済みモデルで選んでいます（数字は○になりそうな確率）" if learned else "ルール（動きのスコアのしきい値）で選んでいます"))
     app = App(video, labels_path, results / "clips", cands)
     server = QuietServer(("127.0.0.1", args.port), make_handler(app))
     url = f"http://127.0.0.1:{args.port}/"
