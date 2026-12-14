@@ -1,0 +1,822 @@
+{
+ "video": "2026-12-15 03-07-21.mp4",
+ "labeled_by": "player (本人)",
+ "segments": [
+  {
+   "id": "seg-1797287964252",
+   "start": 139.07,
+   "end": 157.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-139.07"
+  },
+  {
+   "id": "seg-1797287985781",
+   "start": 139.07,
+   "end": 157.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "reason": "一瞬びっくりした",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288003809",
+   "start": 163.07,
+   "end": 166.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "reason": "少しびっくりした",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-163.07"
+  },
+  {
+   "id": "seg-1797288069908",
+   "start": 163.07,
+   "end": 166.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "other",
+   "reason": "味方の若干の後退に合わせ私も移動",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288093453",
+   "start": 175.07,
+   "end": 178.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "other",
+   "reason": "味方が後退したため合わせて後退",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-175.07"
+  },
+  {
+   "id": "seg-1797288138564",
+   "start": 175.07,
+   "end": 178.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288139636",
+   "start": 175.07,
+   "end": 178.07,
+   "category": "movement",
+   "label": "retreat",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288148053",
+   "start": 175.07,
+   "end": 178.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288151661",
+   "start": 220.07,
+   "end": 226.07,
+   "category": "movement",
+   "label": "retreat",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-220.07"
+  },
+  {
+   "id": "seg-1797288226798",
+   "start": 220.07,
+   "end": 226.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288227716",
+   "start": 220.07,
+   "end": 226.07,
+   "category": "movement",
+   "label": "retreat",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288232804",
+   "start": 220.07,
+   "end": 226.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288246031",
+   "start": 259.07,
+   "end": 268.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-259.07"
+  },
+  {
+   "id": "seg-1797288263050",
+   "start": 259.07,
+   "end": 268.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "isolated_under_fire",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288274348",
+   "start": 271.07,
+   "end": 274.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "isolated_under_fire",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-271.07"
+  },
+  {
+   "id": "seg-1797288330050",
+   "start": 313.07,
+   "end": 322.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "objective",
+   "reason": "目標を取られたうえに味方が一人という状況なので後退を選択",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-313.07"
+  },
+  {
+   "id": "seg-1797288342170",
+   "start": 325.07,
+   "end": 334.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "isolated_under_fire",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-325.07"
+  },
+  {
+   "id": "seg-1797288377127",
+   "start": 385.07,
+   "end": 394.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_ult",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-385.07"
+  },
+  {
+   "id": "seg-1797288396372",
+   "start": 418.07,
+   "end": 421.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-418.07"
+  },
+  {
+   "id": "seg-1797288405564",
+   "start": 418.07,
+   "end": 421.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288410427",
+   "start": 427.07,
+   "end": 433.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-427.07"
+  },
+  {
+   "id": "seg-1797288492589",
+   "start": 454.07,
+   "end": 469.07,
+   "category": "movement",
+   "label": "retreat",
+   "reason": "人数不利になり後退を選択",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-454.07"
+  },
+  {
+   "id": "seg-1797288565956",
+   "start": 526.07,
+   "end": 541.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_dive",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-526.07"
+  },
+  {
+   "id": "seg-1797288599401",
+   "start": 559.07,
+   "end": 568.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "enemy_ult",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-559.07"
+  },
+  {
+   "id": "seg-1797288671159",
+   "start": 559.07,
+   "end": 568.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "other",
+   "reason": "敵の射線を切るため",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288683407",
+   "start": 700.07,
+   "end": 703.07,
+   "category": "movement",
+   "label": "retreat",
+   "trigger": "other",
+   "reason": "敵の射線を切るため",
+   "source": "candidate",
+   "candidate_id": "movement-retreat-700.07"
+  },
+  {
+   "id": "seg-1797288725885",
+   "start": 124.07,
+   "end": 133.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-124.07"
+  },
+  {
+   "id": "seg-1797288793557",
+   "start": 211.07,
+   "end": 220.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-211.07"
+  },
+  {
+   "id": "seg-1797288841938",
+   "start": 247.07,
+   "end": 250.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-247.07"
+  },
+  {
+   "id": "seg-1797288859654",
+   "start": 253.07,
+   "end": 259.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-253.07"
+  },
+  {
+   "id": "seg-1797288877283",
+   "start": 268.07,
+   "end": 271.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_low_hp",
+   "source": "candidate",
+   "candidate_id": "movement-advance-268.07"
+  },
+  {
+   "id": "seg-1797288907092",
+   "start": 269,
+   "end": 273,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_low_hp",
+   "source": "candidate",
+   "candidate_id": "hp_drop-x-269.00"
+  },
+  {
+   "id": "seg-1797288937931",
+   "start": 269,
+   "end": 273,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288943271",
+   "start": 307.07,
+   "end": 313.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-307.07"
+  },
+  {
+   "id": "seg-1797288986310",
+   "start": 307.07,
+   "end": 313.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_low_hp",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797288992936",
+   "start": 346.07,
+   "end": 361.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_low_hp",
+   "source": "candidate",
+   "candidate_id": "movement-advance-346.07"
+  },
+  {
+   "id": "seg-1797289010628",
+   "start": 346.07,
+   "end": 361.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "other",
+   "reason": "ポジション移動",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797289020291",
+   "start": 364.07,
+   "end": 370.07,
+   "category": "movement",
+   "label": "advance",
+   "reason": "ポジション移動",
+   "source": "candidate",
+   "candidate_id": "movement-advance-364.07"
+  },
+  {
+   "id": "seg-1797289063169",
+   "start": 406.07,
+   "end": 418.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-406.07"
+  },
+  {
+   "id": "seg-1797289147480",
+   "start": 499.07,
+   "end": 511.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-499.07"
+  },
+  {
+   "id": "seg-1797289232441",
+   "start": 586.07,
+   "end": 607.07,
+   "category": "movement",
+   "label": "advance",
+   "trigger": "ally_aggressive",
+   "source": "candidate",
+   "candidate_id": "movement-advance-586.07"
+  },
+  {
+   "id": "seg-1797289461492",
+   "start": 269.33,
+   "end": 273.33,
+   "category": "death",
+   "label": "isolated",
+   "reason": "味方が引いていることに気づかず孤立して集中攻撃されデス",
+   "source": "candidate",
+   "candidate_id": "died-other-269.33"
+  },
+  {
+   "id": "seg-1797289493367",
+   "start": 565.33,
+   "end": 569.33,
+   "category": "death",
+   "label": "other",
+   "reason": "敵のULTから逃げきれずデス",
+   "source": "candidate",
+   "candidate_id": "died-other-565.33"
+  },
+  {
+   "id": "seg-1797289560127",
+   "start": 660,
+   "end": 664,
+   "category": "death",
+   "label": "other",
+   "reason": "敵のULTに捕まり体力を削られ移動速度低下ももらい逃げきれずデス",
+   "source": "candidate",
+   "candidate_id": "died-other-660.00"
+  },
+  {
+   "id": "seg-1797289511303",
+   "start": 565.33,
+   "end": 569.33,
+   "category": "death",
+   "label": "other",
+   "reason": "敵のULTから逃げきれずデス",
+   "source": "manual"
+  }
+ ],
+ "schema": 2,
+ "candidate_reviews": {
+  "movement-retreat-118.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:38:52.437Z"
+  },
+  "movement-retreat-139.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:39:24.252Z"
+  },
+  "movement-retreat-163.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:40:03.809Z"
+  },
+  "movement-retreat-175.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:41:33.453Z"
+  },
+  "movement-retreat-184.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:41:43.037Z"
+  },
+  "movement-retreat-205.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:41:53.001Z"
+  },
+  "movement-retreat-220.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:42:31.661Z"
+  },
+  "movement-retreat-232.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:42:44.869Z"
+  },
+  "movement-retreat-238.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:43:08.695Z"
+  },
+  "movement-retreat-244.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:43:25.028Z"
+  },
+  "movement-retreat-250.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:43:31.974Z"
+  },
+  "movement-retreat-259.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:44:06.031Z"
+  },
+  "movement-retreat-271.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:44:34.348Z"
+  },
+  "movement-retreat-298.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:44:41.347Z"
+  },
+  "movement-retreat-313.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:45:30.050Z"
+  },
+  "movement-retreat-325.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:45:42.170Z"
+  },
+  "movement-retreat-343.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:45:49.429Z"
+  },
+  "movement-retreat-361.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:45:56.349Z"
+  },
+  "movement-retreat-385.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:46:17.127Z"
+  },
+  "movement-retreat-418.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:46:36.372Z"
+  },
+  "movement-retreat-427.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:46:50.427Z"
+  },
+  "movement-retreat-445.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:47:40.935Z"
+  },
+  "movement-retreat-454.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:48:12.589Z"
+  },
+  "movement-retreat-481.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:48:41.210Z"
+  },
+  "movement-retreat-511.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:48:47.040Z"
+  },
+  "movement-retreat-526.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:49:25.956Z"
+  },
+  "movement-retreat-544.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:49:32.777Z"
+  },
+  "movement-retreat-550.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:49:42.778Z"
+  },
+  "movement-retreat-559.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:49:59.401Z"
+  },
+  "movement-retreat-583.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:50:06.125Z"
+  },
+  "movement-retreat-631.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:50:19.939Z"
+  },
+  "movement-retreat-652.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:50:26.964Z"
+  },
+  "movement-retreat-682.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:50:33.884Z"
+  },
+  "movement-retreat-691.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:50:40.840Z"
+  },
+  "movement-retreat-700.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:51:23.407Z"
+  },
+  "movement-retreat-733.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:51:29.579Z"
+  },
+  "movement-advance-70.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:51:42.649Z"
+  },
+  "hp_drop-x-94.33": {
+   "status": "rejected",
+   "at": "2026-12-14T22:51:46.290Z"
+  },
+  "movement-advance-124.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:52:05.885Z"
+  },
+  "movement-advance-157.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:52:15.046Z"
+  },
+  "movement-advance-166.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:52:25.673Z"
+  },
+  "movement-advance-181.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:52:34.980Z"
+  },
+  "movement-advance-187.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:52:44.091Z"
+  },
+  "movement-advance-199.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:52:51.450Z"
+  },
+  "hp_drop-x-199.67": {
+   "status": "rejected",
+   "at": "2026-12-14T22:52:59.916Z"
+  },
+  "movement-advance-211.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:53:13.557Z"
+  },
+  "movement-advance-226.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:53:24.042Z"
+  },
+  "hp_drop-x-228.67": {
+   "status": "rejected",
+   "at": "2026-12-14T22:53:33.650Z"
+  },
+  "movement-advance-241.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:53:41.238Z"
+  },
+  "movement-advance-247.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:54:01.938Z"
+  },
+  "movement-advance-253.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:54:19.654Z"
+  },
+  "movement-advance-268.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:54:37.283Z"
+  },
+  "hp_drop-x-269.00": {
+   "status": "accepted",
+   "at": "2026-12-14T22:55:07.092Z"
+  },
+  "movement-advance-286.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:55:12.240Z"
+  },
+  "movement-advance-301.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:55:22.786Z"
+  },
+  "movement-advance-307.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:55:43.271Z"
+  },
+  "movement-advance-322.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:55:51.070Z"
+  },
+  "hp_drop-x-326.00": {
+   "status": "rejected",
+   "at": "2026-12-14T22:55:59.311Z"
+  },
+  "movement-advance-334.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:56:08.868Z"
+  },
+  "movement-advance-346.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:56:32.936Z"
+  },
+  "movement-advance-364.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:57:00.291Z"
+  },
+  "hp_drop-x-371.00": {
+   "status": "rejected",
+   "at": "2026-12-14T22:57:10.582Z"
+  },
+  "movement-advance-394.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:57:25.738Z"
+  },
+  "movement-advance-406.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:57:43.169Z"
+  },
+  "movement-advance-433.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:57:54.823Z"
+  },
+  "movement-advance-442.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:58:07.742Z"
+  },
+  "movement-advance-448.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:58:19.600Z"
+  },
+  "movement-advance-469.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:58:33.246Z"
+  },
+  "hp_drop-x-489.67": {
+   "status": "rejected",
+   "at": "2026-12-14T22:58:42.560Z"
+  },
+  "movement-advance-493.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:58:47.609Z"
+  },
+  "movement-advance-499.07": {
+   "status": "accepted",
+   "at": "2026-12-14T22:59:07.480Z"
+  },
+  "movement-advance-517.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:59:18.575Z"
+  },
+  "movement-advance-541.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:59:26.372Z"
+  },
+  "movement-advance-547.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:59:33.948Z"
+  },
+  "hp_drop-x-553.33": {
+   "status": "rejected",
+   "at": "2026-12-14T22:59:42.371Z"
+  },
+  "movement-advance-556.07": {
+   "status": "rejected",
+   "at": "2026-12-14T22:59:50.905Z"
+  },
+  "movement-advance-577.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:00:01.017Z"
+  },
+  "movement-advance-586.07": {
+   "status": "accepted",
+   "at": "2026-12-14T23:00:32.441Z"
+  },
+  "movement-advance-613.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:00:39.315Z"
+  },
+  "hp_drop-x-618.00": {
+   "status": "rejected",
+   "at": "2026-12-14T23:00:47.479Z"
+  },
+  "movement-advance-619.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:00:57.733Z"
+  },
+  "movement-advance-640.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:01:14.987Z"
+  },
+  "movement-advance-655.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:01:45.913Z"
+  },
+  "hp_drop-x-657.67": {
+   "status": "rejected",
+   "at": "2026-12-14T23:01:53.928Z"
+  },
+  "hp_drop-x-660.67": {
+   "status": "rejected",
+   "at": "2026-12-14T23:02:00.257Z"
+  },
+  "movement-advance-673.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:02:12.111Z"
+  },
+  "movement-advance-685.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:02:22.221Z"
+  },
+  "movement-advance-694.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:02:31.024Z"
+  },
+  "movement-advance-703.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:02:47.165Z"
+  },
+  "movement-advance-739.07": {
+   "status": "rejected",
+   "at": "2026-12-14T23:02:50.578Z"
+  },
+  "died-other-269.33": {
+   "status": "accepted",
+   "at": "2026-12-14T23:04:21.492Z"
+  },
+  "died-other-565.33": {
+   "status": "accepted",
+   "at": "2026-12-14T23:04:53.368Z"
+  },
+  "died-other-660.00": {
+   "status": "accepted",
+   "at": "2026-12-14T23:06:00.127Z"
+  }
+ },
+ "updated_at": "2026-12-14T23:06:21+00:00"
+}
