@@ -206,7 +206,9 @@ def main() -> int:
         summary["realtime_ratio"] = round(elapsed / video_sec, 3)
 
     if args.labels:
-        segs = json.loads(args.labels.read_text(encoding="utf-8"))["segments"]
+        # label_tool.py のファイルには前進・後退以外のラベルも入るので、前進・後退だけを使う
+        segs = [s for s in json.loads(args.labels.read_text(encoding="utf-8"))["segments"]
+                if s.get("category", "movement") == "movement" and s["label"] in ("advance", "retreat")]
         rows = []
         for s in segs:
             w = [p for p in pairs if s["start"] <= p["at_sec"] <= s["end"]]
