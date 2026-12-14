@@ -99,7 +99,11 @@ def read_frame(img: np.ndarray) -> dict:
 
 def to_state(row: dict) -> str:
     """フレーム単位の大まかな状態。AI の場面分類の代わりに使う。"""
-    if row["respawn"] or row["killed"]:
+    if row["killed"]:
+        return "dead"
+    # 体力が残っている HUD と一緒に出たオレンジは背景の誤検出とみなす
+    # （キルカメラ中も相手の体力が映るが、前後の「倒された」表示で死亡区間として拾える）
+    if row["respawn"] and not (row["hud"] and row["hp_ratio"] is not None and row["hp_ratio"] >= 0.1):
         return "dead"
     if not row["hud"]:
         return "no_hud"
@@ -119,43 +123,65 @@ def runs(rows: list[dict]) -> list[tuple[str, int, int]]:
     return out
 
 
-def make_events(rows: list[dict], min_dead_frames: int = 2, min_block_frames: int = 3, merge_sec: float = 12.0, warmup_frames: int = 5) -> list[dict]:
-    """1枚だけのちらつきでイベントを数えないよう、連続区間で判定する。
+def make_events(
+    rows: list[dict],
+    min_dead_sec: float = 1.0,
+    min_block_sec: float = 4.0,
+    flicker_sec: float = 1.5,
+    merge_sec: float = 12.0,
+    warmup_sec: float = 10.0,
+    skill_gap_sec: float = 2.0,
+    hp_window_sec: float = 2.0,
+) -> list[dict]:
+    """ちらつきでイベントを数えないよう、連続区間で判定する。しきい値は秒で持ち、抽出間隔（2秒ごと・3FPSなど）に合わせて枚数に直す。
 
-    - died: in_play 以外が続く区間（キルカメラ中は HUD が消えるので dead と no_hud が混ざる）のうち、
-      dead が min_dead_frames 枚以上ある区間、または dead を含み min_block_frames 枚以上続く区間の始まり。
-      直前の死亡から merge_sec 以内なら同じ死亡とみなす。録画の最後（in_play に戻らない区間）は数えない
-    - 試合開始前（in_play が warmup_frames 枚続く前）は数えない
-    - skill_used / hp_drop: 前後とも in_play のときだけ、スキルは次の枚でも cooldown のときだけ数える
+    - died: in_play 以外が続く区間（キルカメラ中は HUD が消えたり相手の HUD が映ったりする）のうち、
+      dead が min_dead_sec 以上ある区間、または dead を含み min_block_sec 以上続く区間の始まり。
+      flicker_sec 未満の in_play は区間の一部とみなす。直前の死亡から merge_sec 以内なら同じ死亡とみなす
+    - 試合開始前と、最後に in_play が warmup_sec 続いた後（試合終了画面）は数えない
+    - skill_used: 前後とも in_play で、ready/active から cooldown に変わり次の枚でも cooldown のとき。同じスロットは skill_gap_sec 空ける
+    - hp_drop: hp_window_sec 以内に体力が 0.3 以上減ったとき
     """
-    events = []
-    segments = runs(rows)
-    started_at = next((a for st, a, b in segments if st == "in_play" and b - a + 1 >= warmup_frames), None)
-    if started_at is None:
+    events: list[dict] = []
+    if len(rows) < 2:
         return events
-    last_death = None
+    dt = (rows[-1]["at_sec"] - rows[0]["at_sec"]) / (len(rows) - 1)
+    n = lambda sec: max(1, round(sec / dt))  # noqa: E731
+    min_dead, min_block, flicker, warmup = max(2, n(min_dead_sec)), max(3, n(min_block_sec)), n(flicker_sec), n(warmup_sec)
+
+    segments = runs(rows)
+    long_play = [(a, b) for st, a, b in segments if st == "in_play" and b - a + 1 >= warmup]
+    if not long_play:
+        return events
+    started_at, ended_at = long_play[0][0], long_play[-1][1]
+
     blocks: list[list[int]] = []
+    open_block = False
     for st, a, b in segments:
-        if a < started_at or st == "in_play":
-            if st == "in_play":
-                blocks.append([])
+        if a < started_at or a > ended_at:
             continue
-        if not blocks:
+        if st == "in_play" and b - a + 1 >= flicker:
+            open_block = False
+            continue
+        if not open_block:
             blocks.append([])
+            open_block = True
         blocks[-1].extend(range(a, b + 1))
-    if segments and segments[-1][0] != "in_play" and blocks:
-        blocks.pop()  # 試合終了画面（VICTORY など）は HP 0 に見えるが死亡ではない
+    last_death = None
     for block in blocks:
         dead = [i for i in block if rows[i]["state"] == "dead"]
-        # キルカメラ中は HUD が消えるので、dead 1枚でも区間が長ければ死亡とみなす
-        if len(dead) < min_dead_frames and not (dead and len(block) >= min_block_frames):
+        if len(dead) < min_dead and not (dead and len(block) >= min_block):
             continue
         t = rows[block[0]]["at_sec"]
         if last_death is not None and t - last_death < merge_sec:
             continue
         events.append({"at_sec": t, "type": "died", "dead_frames": len(dead)})
         last_death = rows[dead[-1]]["at_sec"]
-    for i in range(max(started_at, 1), len(rows)):
+
+    last_skill: dict[str, float] = {}
+    hp_win = n(hp_window_sec)
+    last_hp_drop = None
+    for i in range(max(started_at, 1), ended_at + 1):
         prev, cur = rows[i - 1], rows[i]
         if prev["state"] != "in_play" or cur["state"] != "in_play":
             continue
@@ -164,10 +190,15 @@ def make_events(rows: list[dict], min_dead_frames: int = 2, min_block_frames: in
         if prev["skills"] and cur["skills"]:
             for slot, state in cur["skills"].items():
                 held = nxt is None or not nxt["skills"] or nxt["skills"].get(slot) == "cooldown"
-                if state == "cooldown" and prev["skills"][slot] in ("ready", "active") and held:
+                recent = slot in last_skill and t - last_skill[slot] < skill_gap_sec
+                if state == "cooldown" and prev["skills"][slot] in ("ready", "active") and held and not recent:
                     events.append({"at_sec": t, "type": "skill_used", "slot": slot})
-        if prev["hp_ratio"] is not None and cur["hp_ratio"] is not None and prev["hp_ratio"] - cur["hp_ratio"] >= 0.3:
-            events.append({"at_sec": t, "type": "hp_drop", "from": prev["hp_ratio"], "to": cur["hp_ratio"]})
+                    last_skill[slot] = t
+        window = [r["hp_ratio"] for r in rows[max(0, i - hp_win):i] if r["state"] == "in_play" and r["hp_ratio"] is not None]
+        if window and cur["hp_ratio"] is not None and max(window) - cur["hp_ratio"] >= 0.3:
+            if last_hp_drop is None or t - last_hp_drop >= hp_window_sec:
+                events.append({"at_sec": t, "type": "hp_drop", "from": max(window), "to": cur["hp_ratio"]})
+                last_hp_drop = t
     return events
 
 
