@@ -1,0 +1,19 @@
+{
+  "video": "2026-12-15 02-51-11.mp4",
+  "labeled_by": "player (本人)",
+  "note": "本人が録画を見返して付けた前進・後退の区間と、そのときの考え。時刻は動画の先頭からの秒。reason は本人の説明を要約したもの",
+  "segments": [
+    {"start": 146, "end": 153, "label": "retreat", "trigger": "enemy_dive", "outcome": "died", "reason": "敵ウィンストンが詰めてきて不利と判断し後退、その後敵ハドソンに倒された"},
+    {"start": 176, "end": 179, "label": "advance", "trigger": "ally_low_hp", "reason": "味方ドゥームフィストが瀕死のため前に出る"},
+    {"start": 179, "end": 182, "label": "retreat", "trigger": "ally_died", "then": "hold_behind_ally", "reason": "味方ドゥームフィストのデスで不利と判断し後退、合流したバスティオンの後ろについて前線維持"},
+    {"start": 262, "end": 294, "label": "advance", "trigger": "ally_aggressive", "reason": "味方ドゥームフィストが強気に出たため、敵ハドソンのULTで孤立するのを避ける意味も含めて強気に行動"},
+    {"start": 388, "end": 398, "label": "advance", "trigger": "ally_low_hp", "reason": "味方ウーヤンとドゥームフィストがエリアを取りに出て、ウーヤンのHPが低下していたため回復・サポートのため前進"},
+    {"start": 399, "end": 402, "label": "retreat", "trigger": "isolated_under_fire", "outcome": "died", "reason": "周囲に味方がおらず攻撃されていたため後退、その後デス"},
+    {"start": 423, "end": 426, "label": "retreat", "trigger": "enemy_dive", "then": "hold", "reason": "敵ウィンストンのダイブで後退気味に味方をヒール、ウィンストンが引いたため前線維持"},
+    {"start": 456, "end": 460, "label": "advance", "trigger": "ally_low_hp", "then": "hold", "reason": "味方ドゥームフィストの回復のため前進（間に合わず）、味方の合流で前線維持とエリア確保"},
+    {"start": 509, "end": 522, "label": "advance", "trigger": "ally_aggressive", "then": "objective", "reason": "味方マウガが強気に行くのでサポートのため強気に行動、エリアが開いたためエリア確保に転向"},
+    {"start": 548, "end": 550, "label": "retreat", "trigger": "enemy_dive", "reason": "敵ウィンストンの襲来で一時撤退"},
+    {"start": 551, "end": 553, "label": "advance", "trigger": "ally_low_hp", "reason": "味方バスティオンが瀕死のため少し強気に回復（間に合わず）。終わりの時刻は未記載のため仮に2秒"},
+    {"start": 561, "end": 563, "label": "retreat", "trigger": "ally_died", "reason": "タンクのデスにより一時後退"}
+  ]
+}
