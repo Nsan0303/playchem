@@ -441,6 +441,136 @@
    "label": "other",
    "reason": "敵のULTから逃げきれずデス",
    "source": "manual"
+  },
+  {
+   "id": "seg-1797289876642",
+   "start": 82.5,
+   "end": 83.5,
+   "category": "skill",
+   "label": "other",
+   "reason": "ドクトリンShift強化",
+   "source": "candidate",
+   "candidate_id": "skill_used-other-82.50"
+  },
+  {
+   "id": "seg-1797289886236",
+   "start": 84.17,
+   "end": 85.17,
+   "category": "skill",
+   "label": "shift",
+   "reason": "ドクトリンShift強化",
+   "source": "candidate",
+   "candidate_id": "skill_used-shift-84.17"
+  },
+  {
+   "id": "seg-1797289910644",
+   "start": 292.17,
+   "end": 293.17,
+   "category": "skill",
+   "label": "shift",
+   "source": "candidate",
+   "candidate_id": "skill_used-shift-292.17"
+  },
+  {
+   "id": "seg-1797289937156",
+   "start": 292.17,
+   "end": 293.17,
+   "category": "skill",
+   "label": "e",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797289938483",
+   "start": 292.17,
+   "end": 293.17,
+   "category": "skill",
+   "label": "e",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797289942756",
+   "start": 421.17,
+   "end": 422.17,
+   "category": "skill",
+   "label": "e",
+   "source": "candidate",
+   "candidate_id": "skill_used-right_click-421.17"
+  },
+  {
+   "id": "seg-1797290009811",
+   "start": 421.17,
+   "end": 422.17,
+   "category": "skill",
+   "label": "other",
+   "trigger": "ally_low_hp",
+   "reason": "強化攻撃（敵ダメージ増・味方回復増・貫通効果）",
+   "source": "manual"
+  },
+  {
+   "id": "seg-1797290014405",
+   "start": 426.17,
+   "end": 427.17,
+   "category": "skill",
+   "label": "other",
+   "reason": "強化攻撃（敵ダメージ増・味方回復増・貫通効果）",
+   "source": "candidate",
+   "candidate_id": "skill_used-other-426.17"
+  },
+  {
+   "id": "seg-1797290038139",
+   "start": 463.83,
+   "end": 464.83,
+   "category": "skill",
+   "label": "shift",
+   "source": "candidate",
+   "candidate_id": "skill_used-other-463.83"
+  },
+  {
+   "id": "seg-1797290072997",
+   "start": 464.83,
+   "end": 465.83,
+   "category": "skill",
+   "label": "shift",
+   "source": "candidate",
+   "candidate_id": "skill_used-shift-464.83"
+  },
+  {
+   "id": "seg-1797290110997",
+   "start": 589.5,
+   "end": 590.5,
+   "category": "skill",
+   "label": "shift",
+   "source": "candidate",
+   "candidate_id": "skill_used-shift-589.50"
+  },
+  {
+   "id": "seg-1797290126717",
+   "start": 637.17,
+   "end": 638.17,
+   "category": "skill",
+   "label": "right_click",
+   "reason": "強化攻撃（敵ダメージ増・味方回復増・貫通効果）",
+   "source": "candidate",
+   "candidate_id": "skill_used-right_click-637.17"
+  },
+  {
+   "id": "seg-1797290139091",
+   "start": 650.5,
+   "end": 651.5,
+   "category": "skill",
+   "label": "other",
+   "reason": "強化攻撃（敵ダメージ増・味方回復増・貫通効果）",
+   "source": "candidate",
+   "candidate_id": "skill_used-other-650.50"
+  },
+  {
+   "id": "seg-1797290148357",
+   "start": 654.5,
+   "end": 655.5,
+   "category": "skill",
+   "label": "ult",
+   "source": "candidate",
+   "candidate_id": "skill_used-e-654.50"
   }
  ],
  "schema": 2,
@@ -816,7 +946,91 @@
   "died-other-660.00": {
    "status": "accepted",
    "at": "2026-12-14T23:06:00.127Z"
+  },
+  "skill_used-other-82.50": {
+   "status": "accepted",
+   "at": "2026-12-14T23:11:16.642Z"
+  },
+  "skill_used-shift-84.17": {
+   "status": "accepted",
+   "at": "2026-12-14T23:11:26.236Z"
+  },
+  "skill_used-other-217.50": {
+   "status": "rejected",
+   "at": "2026-12-14T23:11:35.689Z"
+  },
+  "skill_used-other-255.83": {
+   "status": "rejected",
+   "at": "2026-12-14T23:11:44.507Z"
+  },
+  "skill_used-shift-292.17": {
+   "status": "accepted",
+   "at": "2026-12-14T23:11:50.644Z"
+  },
+  "skill_used-other-374.83": {
+   "status": "rejected",
+   "at": "2026-12-14T23:12:00.826Z"
+  },
+  "skill_used-right_click-421.17": {
+   "status": "accepted",
+   "at": "2026-12-14T23:12:22.756Z"
+  },
+  "skill_used-other-426.17": {
+   "status": "accepted",
+   "at": "2026-12-14T23:13:34.405Z"
+  },
+  "skill_used-e-448.83": {
+   "status": "rejected",
+   "at": "2026-12-14T23:13:42.755Z"
+  },
+  "skill_used-other-456.50": {
+   "status": "rejected",
+   "at": "2026-12-14T23:13:49.174Z"
+  },
+  "skill_used-other-463.83": {
+   "status": "accepted",
+   "at": "2026-12-14T23:13:58.139Z"
+  },
+  "skill_used-shift-464.83": {
+   "status": "accepted",
+   "at": "2026-12-14T23:14:32.997Z"
+  },
+  "skill_used-e-503.83": {
+   "status": "rejected",
+   "at": "2026-12-14T23:14:43.471Z"
+  },
+  "skill_used-e-508.17": {
+   "status": "rejected",
+   "at": "2026-12-14T23:14:49.235Z"
+  },
+  "skill_used-e-545.50": {
+   "status": "rejected",
+   "at": "2026-12-14T23:14:56.130Z"
+  },
+  "skill_used-other-588.17": {
+   "status": "rejected",
+   "at": "2026-12-14T23:15:03.667Z"
+  },
+  "skill_used-shift-589.50": {
+   "status": "accepted",
+   "at": "2026-12-14T23:15:10.997Z"
+  },
+  "skill_used-e-610.17": {
+   "status": "rejected",
+   "at": "2026-12-14T23:15:15.582Z"
+  },
+  "skill_used-right_click-637.17": {
+   "status": "accepted",
+   "at": "2026-12-14T23:15:26.717Z"
+  },
+  "skill_used-other-650.50": {
+   "status": "accepted",
+   "at": "2026-12-14T23:15:39.091Z"
+  },
+  "skill_used-e-654.50": {
+   "status": "accepted",
+   "at": "2026-12-14T23:15:48.358Z"
   }
  },
- "updated_at": "2026-12-14T23:06:21+00:00"
+ "updated_at": "2026-12-14T23:15:48+00:00"
 }
