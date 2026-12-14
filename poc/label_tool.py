@@ -240,8 +240,8 @@ def make_handler(app: App):
                             break
                         self.wfile.write(chunk)
                         left -= len(chunk)
-            except (BrokenPipeError, ConnectionResetError):
-                pass  # 再生位置を変えるとブラウザが途中で切る
+            except ConnectionError:
+                pass  # 再生位置を変えるとブラウザが途中で切る（Windows では ConnectionAbortedError になる）
 
         def read_body(self):
             n = int(self.headers.get("Content-Length", "0"))
@@ -280,6 +280,16 @@ def make_handler(app: App):
     return Handler
 
 
+class QuietServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # ブラウザが動画の読み込みを途中でやめたときの切断はエラーではないので表示しない
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
+
+
 def serve(args) -> None:
     video = args.video.resolve()
     stem = stem_of(video)
@@ -290,7 +300,7 @@ def serve(args) -> None:
     cands = load_candidates(hud if hud.exists() else None, movement if movement.exists() else None,
                             args.retreat_threshold, args.advance_threshold)
     app = App(video, labels_path, results / "clips", cands)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(app))
+    server = QuietServer(("127.0.0.1", args.port), make_handler(app))
     url = f"http://127.0.0.1:{args.port}/"
     print(f"候補 {len(cands)} 件。ラベルの保存先: {labels_path}")
     print(f"{url} を開いています（終了は Ctrl+C）")
