@@ -27,7 +27,7 @@ from pathlib import Path
 
 PROMPT = """2枚の画像は Overwatch のプレイ録画から切り出した連続する画面です（1枚目が約1秒前、2枚目が今）。
 録画しているプレイヤーはサポートロールの「{hero}」です。一人称視点なので、画面の手前にいるのがプレイヤー自身です。
-この録画の色分け: 味方の名前・体力バー・輪郭は黄色か白、敵は赤かマゼンタ（ピンク紫）です。
+この録画の色分け: 味方の名前・体力バー・輪郭は{ally_color}、敵は{enemy_color}です。敵か味方かは名前ではなく、この色で判断してください。
 画面に見えていることだけを根拠に答えてください。見えないこと・判断できないことは推測せず "unknown" にしてください。
 
 - position: プレイヤーの位置
@@ -175,7 +175,15 @@ def main() -> int:
         (args.out / "moments.json").write_text(json.dumps(moments, ensure_ascii=False, indent=1), encoding="utf-8")
         return 0
 
-    prompt = PROMPT.format(hero=args.hero)
+    ally_color, enemy_color = "青", "赤"  # ゲームの既定の色
+    try:
+        from team_colors import detect
+
+        colors = detect(args.hud_dir.parent)  # results/<動画名>/hud の親
+        ally_color, enemy_color = colors["ally_color"], colors["enemy_color"]
+    except (FileNotFoundError, KeyError) as exc:
+        print(f"味方・敵の色を読み取れなかったため既定の色で質問します: {exc!r}", file=sys.stderr)
+    prompt = PROMPT.format(hero=args.hero, ally_color=ally_color, enemy_color=enemy_color)
     results, timed = [], []
     with (args.out / "observations.jsonl").open("w", encoding="utf-8") as f:
         for n, m in enumerate(moments, start=1):

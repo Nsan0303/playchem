@@ -2,7 +2,7 @@
 
 考え方:
 - 動画を3秒ごとの区間（window）に分け、区間ごとに特徴量を作る
-  （動きの向きと大きさ、視点の回転、体力の減り方、デス直前か、スキル使用、画面上の敵・味方の量など）
+  （動きの向きと大きさ、視点の回転、体力の減り方、デス直前か、スキル使用、画面上の敵・味方の色の量など。色は録画ごとに自動判定）
 - 本人が前進・後退のラベルを付けた区間を「候補に出すべき」（1）、
   候補を確認した動画で、ラベルが付いていない区間を「出さなくてよい」（0）として、ロジスティック回帰で学習する
 - 向き（前進か後退か）は動きの推定（movement_read.py）の符号をそのまま使い、正解率だけ別に測る
@@ -48,10 +48,16 @@ def stem_of(name: str) -> str:
 
 
 def scene_features(frames_dir: Path, cache: Path) -> dict[float, dict]:
-    """3FPS のフレームから、画面上の敵（マゼンタ）・味方（黄色）の量を数える。結果はキャッシュする。"""
+    """3FPS のフレームから、画面上の敵・味方の色の量を数える。色は録画ごとに自動で読み取る（team_colors.py）。
+    結果はキャッシュし、色が変わっていれば数え直す。"""
+    from team_colors import detect, hue_mask
+
+    colors = detect(frames_dir.parent)
+    meta = {"ally_hue": colors["ally_hue"], "enemy_hue": colors["enemy_hue"]}
     if cache.exists():
-        rows = [json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line]
-        return {r["t"]: r for r in rows}
+        lines = [json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line]
+        if lines and lines[0].get("meta") == meta:
+            return {r["t"]: r for r in lines[1:]}
     import cv2
 
     report = json.loads((frames_dir / "report.json").read_text(encoding="utf-8"))
@@ -62,15 +68,14 @@ def scene_features(frames_dir: Path, cache: Path) -> dict[float, dict]:
             continue
         img = cv2.resize(img, (640, 360), interpolation=cv2.INTER_AREA)
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-        h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-        enemy = (h >= 140) & (h <= 165) & (s > 150) & (v > 150)
-        ally = (h >= 22) & (h <= 32) & (s > 150) & (v > 180)
+        enemy = hue_mask(hsv, colors["enemy_hue"])
+        ally = hue_mask(hsv, colors["ally_hue"], min_v=180)
         for m in (enemy, ally):  # 目標表示・HUD・キルログを除く
             m[:55, :] = False
             m[280:, :] = False
             m[:100, 480:] = False
         out.append({"t": fr["at_sec"], "enemy_px": int(enemy.sum()), "ally_px": int(ally.sum())})
-    cache.write_text("".join(json.dumps(r) + "\n" for r in out), encoding="utf-8")
+    cache.write_text(json.dumps({"meta": meta}) + "\n" + "".join(json.dumps(r) + "\n" for r in out), encoding="utf-8")
     return {r["t"]: r for r in out}
 
 

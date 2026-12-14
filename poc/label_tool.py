@@ -98,9 +98,12 @@ def prepare(video: Path, out: Path, fps: float) -> None:
     subprocess.run([sys.executable, str(HERE / "hud_read.py"), str(frames), "--out", str(hud)], check=True)
     print("3/4 前進・後退を推定しています（動画の長さの数割の時間がかかります）…")
     subprocess.run([sys.executable, str(HERE / "movement_read.py"), str(video), "--hud", str(hud), "--out", str(movement)], check=True)
-    print("4/4 画面上の敵・味方の量を数えています…")
+    print("4/4 味方・敵の色を読み取り、画面上の量を数えています…")
     from candidate_model import scene_features
+    from team_colors import detect
 
+    colors = detect(out)
+    print(f"    味方={colors['ally_color']}、敵={colors['enemy_color']}" + ("" if colors["detected"] else "（読み取れず既定の色を使用）"))
     scene_features(frames, out / "scene.jsonl")
     print(f"完了（{time.perf_counter() - started:.0f}秒）。次は: python label_tool.py serve \"{video}\"")
 
