@@ -1,0 +1,168 @@
+{
+ "video": "2026-12-15 02-51-11.mp4",
+ "frames_dir": "frames_interval_2s",
+ "labeled_by": "Claude（人の確認前の暫定ラベル）",
+ "field": "scene",
+ "labels": [
+  {
+   "file": "frame_000001.jpg",
+   "scene": "scoreboard_or_menu"
+  },
+  {
+   "file": "frame_000009.jpg",
+   "scene": "scoreboard_or_menu"
+  },
+  {
+   "file": "frame_000017.jpg",
+   "scene": "scoreboard_or_menu"
+  },
+  {
+   "file": "frame_000025.jpg",
+   "scene": "scoreboard_or_menu"
+  },
+  {
+   "file": "frame_000033.jpg",
+   "scene": "scoreboard_or_menu"
+  },
+  {
+   "file": "frame_000041.jpg",
+   "scene": "waiting_or_spawn"
+  },
+  {
+   "file": "frame_000049.jpg",
+   "scene": "waiting_or_spawn"
+  },
+  {
+   "file": "frame_000057.jpg",
+   "scene": "waiting_or_spawn"
+  },
+  {
+   "file": "frame_000065.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000073.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000081.jpg",
+   "scene": "dead"
+  },
+  {
+   "file": "frame_000089.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000097.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000105.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000113.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000121.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000129.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000137.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000145.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000153.jpg",
+   "scene": "round_transition"
+  },
+  {
+   "file": "frame_000161.jpg",
+   "scene": "waiting_or_spawn"
+  },
+  {
+   "file": "frame_000169.jpg",
+   "scene": "waiting_or_spawn"
+  },
+  {
+   "file": "frame_000177.jpg",
+   "scene": "waiting_or_spawn"
+  },
+  {
+   "file": "frame_000185.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000193.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000201.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000209.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000217.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000225.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000233.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000241.jpg",
+   "scene": "dead"
+  },
+  {
+   "file": "frame_000249.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000257.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000265.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000273.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000281.jpg",
+   "scene": "combat"
+  },
+  {
+   "file": "frame_000289.jpg",
+   "scene": "scoreboard_or_menu"
+  },
+  {
+   "file": "frame_000297.jpg",
+   "scene": "moving"
+  },
+  {
+   "file": "frame_000305.jpg",
+   "scene": "unknown"
+  },
+  {
+   "file": "frame_000313.jpg",
+   "scene": "scoreboard_or_menu"
+  }
+ ]
+}

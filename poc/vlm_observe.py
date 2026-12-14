@@ -52,15 +52,17 @@ SCHEMA = {
 }
 
 
-def ask(host: str, model: str, image: Path, timeout: float) -> tuple[dict, float]:
+def ask(host: str, model: str, image: Path, timeout: float, num_ctx: int) -> tuple[dict, float]:
     body = {
         "model": model,
         "prompt": PROMPT,
         "images": [base64.b64encode(image.read_bytes()).decode("ascii")],
         "format": SCHEMA,
         "stream": False,
+        # 思考を切れるモデル向け（qwen3-vl:8b の既定タグには効かないことを確認済み）
+        "think": False,
         "keep_alive": "10m",
-        "options": {"temperature": 0},
+        "options": {"temperature": 0, "num_ctx": num_ctx},
     }
     req = urllib.request.Request(
         f"{host}/api/generate",
@@ -83,6 +85,8 @@ def main() -> int:
     parser.add_argument("--every", type=int, default=5, help="何枚おきに判定するか")
     parser.add_argument("--limit", type=int, default=40, help="判定する最大枚数")
     parser.add_argument("--timeout", type=float, default=300.0)
+    # qwen3-vl:8b は思考を止められず数千トークン使うため、4096 だと回答前に打ち切られる
+    parser.add_argument("--num-ctx", type=int, default=8192)
     args = parser.parse_args()
 
     report = json.loads((args.frames_dir / "report.json").read_text(encoding="utf-8"))
@@ -93,7 +97,7 @@ def main() -> int:
     with (args.out / "observations.jsonl").open("w", encoding="utf-8") as f:
         for i, frame in enumerate(frames, start=1):
             try:
-                obs, sec = ask(args.host, args.model, args.frames_dir / frame["file"], args.timeout)
+                obs, sec = ask(args.host, args.model, args.frames_dir / frame["file"], args.timeout, args.num_ctx)
                 row = {**frame, "model": args.model, "data_source": "real", "elapsed_sec": round(sec, 2), "observation": obs}
             except Exception as exc:  # 1枚の失敗で全体を止めない
                 row = {**frame, "model": args.model, "error": repr(exc)}
