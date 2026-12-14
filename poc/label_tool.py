@@ -11,6 +11,9 @@
    → http://127.0.0.1:8765 が開く。ラベルは labels/<動画名>.json に自動保存される
    prepare をしていなくても、手動のラベル付けと切り抜きはできる
 
+3) stats: これまでのラベルの数と、候補の採用率を表示する
+    python label_tool.py stats
+
 ラベルの種類（CATEGORIES）は下で定義している。増やしたいときはここに足す。
 切り抜き（クリップ）は results/<動画名>/clips/ に mp4 で保存する。元動画と同じく PC の外には出さない。
 """
@@ -147,7 +150,28 @@ def load_labels(path: Path, video: Path) -> dict:
         s.setdefault("category", "movement")
         s.setdefault("id", f"seg-{i + 1:04d}")
         s.setdefault("source", "manual")
+    data["segments"] = merge_duplicates(data["segments"])
     return data
+
+
+def merge_duplicates(segments: list[dict]) -> list[dict]:
+    """同じ区間・同じラベルの重複を1つにまとめる。きっかけと理由は空でないものを残し、理由が複数あればつなげる。"""
+    merged: dict[tuple, dict] = {}
+    for s in segments:
+        key = (round(s["start"], 2), round(s["end"], 2), s["category"], s["label"])
+        if key not in merged:
+            merged[key] = dict(s)
+            continue
+        m = merged[key]
+        for field in ("trigger", "candidate_id", "clip"):
+            if not m.get(field) and s.get(field):
+                m[field] = s[field]
+        if s.get("candidate_id"):
+            m["source"] = "candidate"
+        reasons = [r for r in (m.get("reason"), s.get("reason")) if r]
+        if reasons:
+            m["reason"] = " / ".join(dict.fromkeys(" / ".join(reasons).split(" / ")))
+    return list(merged.values())
 
 
 def save_labels(path: Path, data: dict) -> None:
@@ -312,6 +336,31 @@ def serve(args) -> None:
         pass
 
 
+def stats(paths: list[Path]) -> None:
+    """ラベルの集計と、自動の候補がどれだけ採用されたか（候補の当たり率）を表示する。"""
+    total: dict[str, int] = {}
+    reviewed: dict[str, list[int]] = {}
+    for path in paths:
+        if "segments" not in json.loads(path.read_text(encoding="utf-8")):
+            continue  # 場面ラベルなど別形式のファイル
+        data = load_labels(path, Path(path.stem))
+        segs = data["segments"]
+        print(f"{path.name}: {len(segs)} 区間")
+        for s in segs:
+            k = f"{s['category']}:{s['label']}"
+            total[k] = total.get(k, 0) + 1
+        for cid, r in data["candidate_reviews"].items():
+            kind = cid.rsplit("-", 1)[0]
+            acc = reviewed.setdefault(kind, [0, 0])
+            acc[0 if r["status"] == "accepted" else 1] += 1
+    print("\nラベルの数:")
+    for k, n in sorted(total.items(), key=lambda x: -x[1]):
+        print(f"  {k:28s} {n}")
+    print("\n候補の採用率（○ / 確認した数）:")
+    for k, (a, r) in sorted(reviewed.items()):
+        print(f"  {k:28s} {a}/{a + r} ({a / (a + r):.0%})")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -327,7 +376,12 @@ def main() -> int:
     s.add_argument("--advance-threshold", type=float, default=0.1)
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--no-browser", action="store_true")
+    st = sub.add_parser("stats", help="ラベルの数と候補の採用率を表示する")
+    st.add_argument("labels", type=Path, nargs="*", help="ラベルファイル（省略時は labels/*.json すべて）")
     args = parser.parse_args()
+    if args.cmd == "stats":
+        stats(args.labels or sorted((HERE / "labels").glob("*.json")))
+        return 0
     if not args.video.exists():
         print(f"動画が見つかりません: {args.video}", file=sys.stderr)
         return 1
@@ -448,6 +502,7 @@ function rejectCand(c){S.labels.candidate_reviews[c.id]={status:'rejected',at:ne
 function editSeg(s){editId=s.id;candId=s.candidate_id||null;setIn(s.start);setOut(s.end);setCat(s.category,s.label);$('#trig').value=s.trigger||'';$('#reason').value=s.reason||'';
  $('#editing').textContent='編集中: '+fmt(s.start);playRange(s.start,s.end)}
 function cancel(){editId=null;candId=null;$('#editing').textContent='';$('#reason').value='';$('#trig').value=''}
+function clearRange(){inT=null;outT=null;$('#inT').textContent='-';$('#outT').textContent='-';setLab(null);drawBar()}
 async function add(){if(inT==null||outT==null||outT<=inT){status('開始と終了を設定してください（[ と ] キー）');return}
  if(!lab){status('ラベルを選んでください（1〜6 キー）');return}
  const seg={id:editId||('seg-'+Date.now()),start:inT,end:outT,category:cat,label:lab,trigger:$('#trig').value||undefined,reason:$('#reason').value||undefined,
@@ -455,9 +510,11 @@ async function add(){if(inT==null||outT==null||outT<=inT){status('開始と終�
  const old=S.labels.segments.find(x=>x.id==editId);if(old&&old.clip)seg.clip=old.clip;
  if($('#clip').checked){status('切り抜き中…');const r=await (await fetch('/api/clip',{method:'POST',body:JSON.stringify({start:inT,end:outT,name:cat+'_'+lab})})).json();
   if(r.ok)seg.clip=r.path;else{status('切り抜き失敗: '+r.error);return}}
+ const dup=S.labels.segments.find(x=>x.id!=seg.id&&x.start==seg.start&&x.end==seg.end&&x.category==seg.category&&x.label==seg.label);
+ if(dup&&!confirm('同じ区間・同じラベルがすでにあります。追加しますか？'))return;
  S.labels.segments=S.labels.segments.filter(x=>x.id!=seg.id);S.labels.segments.push(seg);
  if(candId)S.labels.candidate_reviews[candId]={status:'accepted',at:new Date().toISOString()};
- const wasCand=!!candId;cancel();await save();render();if(wasCand&&tab=='cand')nextCand()}
+ const wasCand=!!candId;cancel();clearRange();await save();render();if(wasCand&&tab=='cand')nextCand()}
 async function save(){const r=await (await fetch('/api/labels',{method:'POST',body:JSON.stringify({segments:S.labels.segments,candidate_reviews:S.labels.candidate_reviews})})).json();
  status(r.ok?'保存しました '+new Date().toLocaleTimeString():'保存に失敗しました')}
 function nextCand(d=1){const cs=cands();if(!cs.length)return;curIdx=Math.min(cs.length-1,Math.max(0,curIdx+d));const c=cs[curIdx];playRange(c.start-1,c.end+1);render();
