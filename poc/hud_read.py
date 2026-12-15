@@ -7,11 +7,13 @@ extract_frames.py が書き出したフレーム（1280x720）を順に読み、
 - respawn:    「リスポーンまで」のオレンジ文字が出ているか（＝死亡中）
 - killed:     画面中央の「〇〇に倒された」帯と、左下の顔アイコンがドクロになっているか（＝倒された直後）
 - skills:     スキルアイコン4つの状態（ready / active / cooldown / locked / none）。HUD が出ているかの判定に使う
-- skill_cd:   スキルアイコン4つが「使える（ready）/ クールダウン中（cooldown）/ どちらでもない（other）」か。使用の判定に使う
+- skill_cd:   スキルアイコン4つが「使える・白（ready）/ 黄色く光っている（lit）/ クールダウン中（cooldown）/ どちらでもない（other）」か
 
 さらに、連続するフレームを比べて出来事（events）を作る。
 
-- skill_used: アイコンが「使える」からクールダウン表示（灰色の上に数字）に変わり、そのまま続いた
+- skill_used: アイコンが「使える」からクールダウン表示（灰色の上に数字）に変わり、そのまま続いた。
+              直前に同じ枠が光っていたときは after_lit_sec（光ってからの秒数）を付ける
+- skill_lit:  アイコンが白から黄色に変わり、そのまま続いた（効果中・強化中など。意味はヒーローと枠による）
 - died:       死亡（respawn / killed / 体力0）を含む、HUD が消えた区間の始まり（ちらつきは除く）
 - hp_drop:    体力が 0.3 以上減った
 
@@ -88,8 +90,9 @@ def skill_state(region: np.ndarray) -> str:
 def skill_cd_state(region: np.ndarray) -> str:
     """クールダウン中のアイコンは、上側が灰色になり白い数字が重なる（下から黄色く戻っていく）。
 
-    使える状態のアイコンは白か黄色の地に黒い絵。ヒーローによって使える状態の色（白/黄）は違うので、
-    色の違いではなく「灰色の地が出たか」で見る。白・黄の地が大きく残っているときは、黒い絵の縁が灰色に
+    使える状態のアイコンは白の地に黒い絵。黄色の地は効果中や強化中（ドクトリンのEは使うと黄色になり、
+    効果が切れるとクールダウンの数字が出る。本人の記憶と 8:41→9:05、9:51→10:10 で一致）。
+    クールダウンは色の違いではなく「灰色の地が出たか」で見る。白・黄の地が大きく残っているときは、黒い絵の縁が灰色に
     見えているだけなのでクールダウンとみなさない（2本目の録画の目視確認で決めた値）。
     """
     hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
@@ -97,7 +100,9 @@ def skill_cd_state(region: np.ndarray) -> str:
     grey = float(((s < 70) & (v > 80) & (v < 175)).mean())
     white = float(((s < 60) & (v >= 190)).mean())
     yellow = float(((h >= 20) & (h <= 35) & (s > 120) & (v > 170)).mean())
-    if white >= 0.3 or yellow >= 0.4:
+    if yellow >= 0.4:
+        return "lit"
+    if white >= 0.3:
         return "ready"
     if grey >= 0.12 and white < 0.3 and yellow < 0.4:
         return "cooldown"
@@ -178,7 +183,11 @@ def make_events(
       半分以上が cooldown のとき（一瞬の光や暗転は数えない）。同じスロットは skill_gap_sec 空ける。
       録画2本（ドクトリン）で検出した83件をアイコンの連続画像で目視確認し、すべて実際の使用だった（誤検出0件）。
       見逃しはある（2本目で気づいたもの: 449秒・545秒・559秒付近。直後に画面が光ってアイコンが一瞬「使える」に見えたもの）。
-      アイコンが光るだけの使用（ドクトリンの強化など、クールダウンが出ないもの）はこの方法では拾えない
+      直前に同じ枠が光っていた（skill_lit）ときは after_lit_sec を付ける。ドクトリンのEのように、光った時が使用で
+      数字が出た時は効果切れ、という枠がある（Shift のように光った後に使うと数字が出る枠もある）
+    - skill_lit: skill_cd が ready（白）から lit（黄）に変わり、skill_hold_sec の間 3/4 以上が lit のとき。
+      画面が光ったときは隣の枠も同時に黄色くなるので、同じ枚で別の枠も lit に変わったものは数えない。
+      2本目で E の光った時刻が本人の記憶（8:41・9:51・10:35）と1秒以内で一致
     - hp_drop: hp_window_sec 以内に体力が 0.3 以上減ったとき
     """
     events: list[dict] = []
@@ -237,6 +246,8 @@ def make_events(
 def skill_events(rows: list[dict], start: int, end: int, ready_n: int, hold_n: int, gap_sec: float) -> list[dict]:
     events: list[dict] = []
     last: dict[str, float] = {}
+    last_lit: dict[str, float] = {}
+    lit_at: dict[str, float] = {}  # まだクールダウンが出ていない「光った」時刻
     cd = lambda i, slot: (rows[i].get("skill_cd") or {}).get(slot)  # noqa: E731
     for i in range(max(start, ready_n + 1), min(end, len(rows) - 1) + 1):
         cur = rows[i]
@@ -254,16 +265,36 @@ def skill_events(rows: list[dict], start: int, end: int, ready_n: int, hold_n: i
                 continue
             # 直前は使える状態（切り替わりの途中の1枚は other になることがある）
             before = [cd(j, slot) for j in range(i - ready_n - 1, i)]
-            if before.count("ready") < ready_n or "cooldown" in before:
+            if sum(b in ("ready", "lit") for b in before) < ready_n or "cooldown" in before:
                 continue
             # クールダウンは数秒以上続くので、すぐに使える状態へ戻ったものは光や暗転による見間違い
             seen = [cd(j, slot) for j in after if cd(j, slot) is not None]
-            if "ready" in seen or len(seen) < 2 or seen.count("cooldown") < 0.5 * len(seen):
+            if any(x in ("ready", "lit") for x in seen) or len(seen) < 2 or seen.count("cooldown") < 0.5 * len(seen):
                 continue
             if slot in last and t - last[slot] < gap_sec:
                 continue
-            events.append({"at_sec": t, "type": "skill_used", "slot": slot})
+            event = {"at_sec": t, "type": "skill_used", "slot": slot}
+            if slot in lit_at and t - lit_at[slot] < 90:
+                event["after_lit_sec"] = round(t - lit_at[slot], 2)
+            events.append(event)
             last[slot] = t
+            lit_at.pop(slot, None)
+        for slot, state in cur["skill_cd"].items():
+            if state != "lit":
+                continue
+            before = [cd(j, slot) for j in range(i - ready_n - 1, i)]
+            if before.count("ready") < ready_n or "lit" in before:
+                continue
+            seen = [cd(j, slot) for j in after if cd(j, slot) is not None]
+            if len(seen) < 2 or seen.count("lit") < 0.75 * len(seen):
+                continue
+            flash = any(
+                other != slot and st == "lit" and cd(i - 1, other) != "lit" for other, st in cur["skill_cd"].items()
+            )
+            if flash or (slot in last_lit and t - last_lit[slot] < gap_sec):
+                continue
+            events.append({"at_sec": t, "type": "skill_lit", "slot": slot})
+            last_lit[slot] = lit_at[slot] = t
     return events
 
 

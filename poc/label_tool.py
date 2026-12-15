@@ -64,7 +64,12 @@ TRIGGERS = [
     ("objective", "目標・エリア"), ("enemy_ult", "敵のULT"), ("other", "その他"),
 ]
 
-HUD_EVENT_CATEGORY = {"died": ("death", "other"), "skill_used": ("skill", "other"), "hp_drop": ("movement", "")}
+HUD_EVENT_CATEGORY = {
+    "died": ("death", "other"),
+    "skill_used": ("skill", "other"),
+    "skill_lit": ("skill", "other"),
+    "hp_drop": ("movement", ""),
+}
 SLOT_LABEL = {"slot1_shift": "shift", "slot2_e": "e", "slot3": "right_click", "slot4": "other"}
 
 
@@ -169,7 +174,7 @@ def load_candidates(hud_dir: Path | None, movement_dir: Path | None, retreat_thr
             if e["type"] == "hp_drop":
                 continue  # 被弾はラベルとしてほとんど使われなかったので候補には出さない（候補を絞る特徴量としてだけ使う）
             cat, label = HUD_EVENT_CATEGORY.get(e["type"], ("other", ""))
-            if e["type"] == "skill_used":
+            if e["type"] in ("skill_used", "skill_lit"):
                 label = SLOT_LABEL.get(e.get("slot", ""), "other")
             t = e["at_sec"]
             start, end = (t - 3, t + 1) if e["type"] in ("died", "hp_drop") else (t - 0.5, t + 0.5)
@@ -529,7 +534,7 @@ function renderFilters(){const kinds=[['movement','前進・後退'],['retreat',
 function render(){const R=S.labels.candidate_reviews;let h='';
  if(tab=='cand'){const cs=cands();const done=cs.filter(c=>R[c.id]).length;const cnt=$('#cnt');if(cnt)cnt.textContent=`確認 ${done}/${cs.length}`;
   h=cs.map((c,i)=>{const st=R[c.id]?.status||'';return `<div class="item ${st} ${i==curIdx?'cur':''}" data-i="${i}"><span class="t">${fmt(c.start)}〜${fmt(c.end)}</span>
-   <span class="l">${S.categories[c.category]?.name||c.kind}：${labName(c.category,c.label)}${c.score!=null?` <span class="muted">(${c.score})</span>`:''}</span>
+   <span class="l">${S.categories[c.category]?.name||c.kind}：${labName(c.category,c.label)}${c.kind==='skill_lit'?'（枠が黄色に光った）':c.kind==='skill_used'?'（数字が出た）':''}${c.score!=null?` <span class="muted">(${c.score})</span>`:''}</span>
    <span class="tag">${st=='accepted'?'○':st=='rejected'?'×':'未'}</span>
    <button data-a="y">○</button><button data-a="n">×</button></div>`}).join('')}
  else{h=[...S.labels.segments].sort((a,b)=>a.start-b.start).map(s=>`<div class="item" data-id="${s.id}"><span class="t">${fmt(s.start)}〜${fmt(s.end)}</span>
