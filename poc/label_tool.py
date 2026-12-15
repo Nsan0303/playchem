@@ -4,7 +4,8 @@
 
 1) prepare: 候補を作る（HUD 読み取りと前進・後退の推定をまとめて実行する）
     python label_tool.py prepare "../test_video/2026-12-15 02-51-11.mp4"
-   → results/<動画名>/ に frames_3fps・hud・movement ができる（10分の動画で数分）
+   → results/<動画名>/ に hud・movement・scene.jsonl ができる（10分の動画で数分）
+   フレームは保存せず動画から直接読む。JPEG も残したいとき（VLM の stance_observe.py に使うなど）は --keep-frames
 
 2) serve: ブラウザでラベル付け画面を開く（PC の中だけで動き、外部には何も送らない）
     python label_tool.py serve "../test_video/2026-12-15 02-51-11.mp4"
@@ -80,14 +81,17 @@ def stem_of(video: Path) -> str:
 # ---------------------------------------------------------------- prepare
 
 
-def prepare(video: Path, out: Path, fps: float) -> None:
+def prepare(video: Path, out: Path, fps: float, keep_frames: bool = False) -> None:
+    from video_frames import write_source
+
     frames = out / "frames_3fps"
     hud = out / "hud"
     movement = out / "movement"
-    frames.mkdir(parents=True, exist_ok=True)
+    write_source(out, video, fps)
     started = time.perf_counter()
-    if not (frames / "report.json").exists():
-        print("1/4 フレームを切り出しています…")
+    if keep_frames and not (frames / "report.json").exists():
+        print("0/4 フレームを JPEG で保存しています（--keep-frames）…")
+        frames.mkdir(parents=True, exist_ok=True)
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", f"fps={fps},scale=1280:720", "-q:v", "4",
              str(frames / "frame_%06d.jpg")],
@@ -97,18 +101,21 @@ def prepare(video: Path, out: Path, fps: float) -> None:
         report = {"video": str(video), "method": "fps", "params": {"fps": fps},
                   "frames": [{"file": f, "at_sec": round(i / fps, 3)} for i, f in enumerate(files)]}
         (frames / "report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
-    else:
-        print("1/4 フレームは切り出し済みです")
-    print("2/4 HUD を読み取っています…")
-    subprocess.run([sys.executable, str(HERE / "hud_read.py"), str(frames), "--out", str(hud)], check=True)
-    print("3/4 前進・後退を推定しています（動画の長さの数割の時間がかかります）…")
+    use_frames = (frames / "report.json").exists()
+    print("1/4 HUD を読み取っています" + ("（保存済みのフレームから）" if use_frames else "（動画から直接）") + "…")
+    subprocess.run(
+        [sys.executable, str(HERE / "hud_read.py"), str(frames if use_frames else video), "--fps", str(fps), "--out", str(hud)],
+        check=True,
+    )
+    print("2/4 前進・後退を推定しています（動画の長さの数割の時間がかかります）…")
     subprocess.run([sys.executable, str(HERE / "movement_read.py"), str(video), "--hud", str(hud), "--out", str(movement)], check=True)
-    print("4/4 味方・敵の色を読み取り、画面上の量を数えています…")
+    print("3/4 味方・敵の色を読み取っています…")
     from candidate_model import scene_features
     from team_colors import detect
 
     colors = detect(out)
     print(f"    味方={colors['ally_color']}、敵={colors['enemy_color']}" + ("" if colors["detected"] else "（読み取れず既定の色を使用）"))
+    print("4/4 画面上の味方・敵の量を数えています…")
     scene_features(frames, out / "scene.jsonl")
     print(f"完了（{time.perf_counter() - started:.0f}秒）。次は: python label_tool.py serve \"{video}\"")
 
@@ -119,7 +126,7 @@ def prepare(video: Path, out: Path, fps: float) -> None:
 def model_candidates(results_dir: Path) -> list[dict] | None:
     """学習済みモデル（candidate_model.py train で作る）があれば、それで前進・後退の候補を出す。"""
     model_path = HERE / "results" / "model" / "candidate_model.json"
-    needed = [results_dir / "hud" / "frames.jsonl", results_dir / "movement" / "motion.jsonl", results_dir / "frames_3fps" / "report.json"]
+    needed = [results_dir / "hud" / "frames.jsonl", results_dir / "movement" / "motion.jsonl", results_dir / "scene.jsonl"]
     if not model_path.exists() or not all(p.exists() for p in needed):
         return None
     import numpy as np
@@ -420,6 +427,7 @@ def main() -> int:
     p = sub.add_parser("prepare", help="候補を作る")
     p.add_argument("video", type=Path)
     p.add_argument("--fps", type=float, default=3.0)
+    p.add_argument("--keep-frames", action="store_true", help="フレームを JPEG でも保存する（10分で約160MB）")
     s = sub.add_parser("serve", help="ラベル付け画面を開く")
     s.add_argument("video", type=Path)
     s.add_argument("--hud", type=Path, help="hud_read.py の出力（既定: results/<動画名>/hud）")
@@ -439,7 +447,7 @@ def main() -> int:
         print(f"動画が見つかりません: {args.video}", file=sys.stderr)
         return 1
     if args.cmd == "prepare":
-        prepare(args.video, HERE / "results" / stem_of(args.video), args.fps)
+        prepare(args.video, HERE / "results" / stem_of(args.video), args.fps, args.keep_frames)
     else:
         serve(args)
     return 0

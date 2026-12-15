@@ -20,7 +20,8 @@ extract_frames.py が書き出したフレーム（1280x720）を順に読み、
 座標は 1280x720 の画面を前提にしている。画面設定（HUD の大きさ）が違うと合わない。
 
 使い方:
-    python hud_read.py results/frames_interval_2s --out results/hud_interval_2s
+    python hud_read.py results/frames_interval_2s --out results/hud_interval_2s   # 切り出し済みのフレームから
+    python hud_read.py "D:/playchem/test_video/xxx.mp4" --fps 3 --out results/xxx/hud   # 動画から直接（フレームを保存しない）
 """
 
 from __future__ import annotations
@@ -176,7 +177,7 @@ def make_events(
     """ちらつきでイベントを数えないよう、連続区間で判定する。しきい値は秒で持ち、抽出間隔（2秒ごと・3FPSなど）に合わせて枚数に直す。
 
     - died: in_play 以外が続く区間（キルカメラ中は HUD が消えたり相手の HUD が映ったりする）のうち、
-      dead が min_dead_sec 以上ある区間、または dead を含み min_block_sec 以上続く区間の始まり。
+      dead が min_dead_sec 以上ある区間、または dead を2枚以上含み min_block_sec 以上続く区間の始まり。
       flicker_sec 未満の in_play は区間の一部とみなす。直前の死亡から merge_sec 以内なら同じ死亡とみなす
     - 試合開始前と、最後に in_play が warmup_sec 続いた後（試合終了画面）は数えない
     - skill_used: skill_cd が skill_ready_sec の間 ready のあと cooldown に変わり、その後 skill_hold_sec の間に ready に戻らず
@@ -218,7 +219,8 @@ def make_events(
     last_death = None
     for block in blocks:
         dead = [i for i in block if rows[i]["state"] == "dead"]
-        if len(dead) < min_dead and not (dead and len(block) >= min_block):
+        # dead が1枚だけの区間は、演出で体力バーが一瞬0に見えたもの（動画から直接読むと JPEG より出やすい）
+        if len(dead) < min_dead and not (len(dead) >= 2 and len(block) >= min_block):
             continue
         t = rows[block[0]]["at_sec"]
         if last_death is not None and t - last_death < merge_sec:
@@ -298,20 +300,32 @@ def skill_events(rows: list[dict], start: int, end: int, ready_n: int, hold_n: i
     return events
 
 
+def frames_of(source: Path, fps: float):
+    """(ファイル名 or None, 時刻, 画像) を順に返す。"""
+    if source.is_file():
+        from video_frames import iter_video
+
+        for at_sec, img in iter_video(source, fps):
+            yield None, at_sec, img
+        return
+    report = json.loads((source / "report.json").read_text(encoding="utf-8"))
+    for frame in report["frames"]:
+        yield frame["file"], frame["at_sec"], cv2.imread(str(source / frame["file"]))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("frames_dir", type=Path)
+    parser.add_argument("source", type=Path, help="フレームのフォルダ（report.json あり）か、動画ファイル")
+    parser.add_argument("--fps", type=float, default=3.0, help="動画から読むときの間隔（既定 3）")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
-    report = json.loads((args.frames_dir / "report.json").read_text(encoding="utf-8"))
     rows = []
-    for frame in report["frames"]:
-        img = cv2.imread(str(args.frames_dir / frame["file"]))
+    for file, at_sec, img in frames_of(args.source, args.fps):
         if img is None or img.shape[:2] != (720, 1280):
-            print(f"1280x720 ではないため飛ばします: {frame['file']}", file=sys.stderr)
+            print(f"1280x720 ではないため飛ばします: {file}", file=sys.stderr)
             continue
-        row = {"file": frame["file"], "at_sec": frame["at_sec"], **read_frame(img)}
+        row = {"file": file, "at_sec": at_sec, **read_frame(img)}
         row["state"] = to_state(row)
         rows.append(row)
 
