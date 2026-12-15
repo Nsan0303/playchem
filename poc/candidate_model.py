@@ -17,7 +17,7 @@
     python candidate_model.py train --report results/model/report.json
 
 必要なもの（動画ごと、label_tool.py prepare で作られる）:
-    results/<動画名>/hud/frames.jsonl, hud/events.json, movement/motion.jsonl, frames_3fps/
+    results/<動画名>/hud/frames.jsonl, hud/events.json, movement/motion.jsonl, scene.jsonl（なければ frames_3fps/ か source.json の動画から作る）
 """
 
 from __future__ import annotations
@@ -48,25 +48,38 @@ def stem_of(name: str) -> str:
 
 
 def scene_features(frames_dir: Path, cache: Path) -> dict[float, dict]:
-    """3FPS のフレームから、画面上の敵・味方の色の量を数える。色は録画ごとに自動で読み取る（team_colors.py）。
-    結果はキャッシュし、色が変わっていれば数え直す。"""
+    """source.json の動画（なければ 3FPS で保存したフレーム）から、画面上の敵・味方の色の量を数える。
+    色は録画ごとに自動で読み取る（team_colors.py）。結果はキャッシュし、色が変わっていれば数え直す。"""
     from team_colors import detect, hue_mask
+    from video_frames import read_source
 
     colors = detect(frames_dir.parent)
-    meta = {"ally_hue": colors["ally_hue"], "enemy_hue": colors["enemy_hue"]}
+    meta = {"ally_hue": colors["ally_hue"], "enemy_hue": colors["enemy_hue"], "from_video": read_source(frames_dir.parent) is not None}
     if cache.exists():
         lines = [json.loads(line) for line in cache.read_text(encoding="utf-8").splitlines() if line]
         if lines and lines[0].get("meta") == meta:
             return {r["t"]: r for r in lines[1:]}
     import cv2
 
-    report = json.loads((frames_dir / "report.json").read_text(encoding="utf-8"))
+    from video_frames import iter_video
+
+    # 動画があれば動画から直接読む（JPEG は圧縮で色がにじみ、量が1〜2割変わるので、全動画で読み方をそろえる）
+    src = read_source(frames_dir.parent)
+    if src is not None:
+        source = iter_video(Path(src["video"]), src["fps"], 640, 360)
+        shrink = False
+    elif (frames_dir / "report.json").exists():
+        report = json.loads((frames_dir / "report.json").read_text(encoding="utf-8"))
+        source = ((fr["at_sec"], cv2.imread(str(frames_dir / fr["file"]))) for fr in report["frames"])
+        shrink = True
+    else:
+        raise FileNotFoundError(f"source.json の動画も {frames_dir} も見つかりません")
     out = []
-    for fr in report["frames"]:
-        img = cv2.imread(str(frames_dir / fr["file"]))
+    for at_sec, img in source:
         if img is None:
             continue
-        img = cv2.resize(img, (640, 360), interpolation=cv2.INTER_AREA)
+        if shrink:
+            img = cv2.resize(img, (640, 360), interpolation=cv2.INTER_AREA)
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         enemy = hue_mask(hsv, colors["enemy_hue"])
         ally = hue_mask(hsv, colors["ally_hue"], min_v=180)
@@ -74,7 +87,7 @@ def scene_features(frames_dir: Path, cache: Path) -> dict[float, dict]:
             m[:55, :] = False
             m[280:, :] = False
             m[:100, 480:] = False
-        out.append({"t": fr["at_sec"], "enemy_px": int(enemy.sum()), "ally_px": int(ally.sum())})
+        out.append({"t": at_sec, "enemy_px": int(enemy.sum()), "ally_px": int(ally.sum())})
     cache.write_text(json.dumps({"meta": meta}) + "\n" + "".join(json.dumps(r) + "\n" for r in out), encoding="utf-8")
     return {r["t"]: r for r in out}
 

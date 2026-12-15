@@ -7,6 +7,8 @@ extract_frames.py が書き出したフレーム（1280x720）を順に読み、
 - respawn:    「リスポーンまで」のオレンジ文字が出ているか（＝死亡中）
 - killed:     画面中央の「〇〇に倒された」帯と、左下の顔アイコンがドクロになっているか（＝倒された直後）
 - skills:     スキルアイコン4つの状態（ready / active / cooldown / locked / none）。HUD が出ているかの判定に使う
+- end_screen: 試合終了の VICTORY / DEFEAT の画面なら、文字の色相（味方色・敵色と比べて勝敗を決める）。それ以外は null
+- scoreboard: Tab のスコアボードが出ているか（数字の読み取りは scoreboard_read.py）
 - skill_cd:   スキルアイコン4つが「使える・白（ready）/ 黄色く光っている（lit）/ クールダウン中（cooldown）/ どちらでもない（other）」か
 
 さらに、連続するフレームを比べて出来事（events）を作る。
@@ -20,7 +22,8 @@ extract_frames.py が書き出したフレーム（1280x720）を順に読み、
 座標は 1280x720 の画面を前提にしている。画面設定（HUD の大きさ）が違うと合わない。
 
 使い方:
-    python hud_read.py results/frames_interval_2s --out results/hud_interval_2s
+    python hud_read.py results/frames_interval_2s --out results/hud_interval_2s   # 切り出し済みのフレームから
+    python hud_read.py "D:/playchem/test_video/xxx.mp4" --fps 3 --out results/xxx/hud   # 動画から直接（フレームを保存しない）
 """
 
 from __future__ import annotations
@@ -52,6 +55,13 @@ SKILL_CD_X = {
     "slot4": (1029, 1061),
 }
 SKILL_CD_Y = (598, 660)
+# Tab のスコアボード: 白い見出し行（E A D DMG H MIT）と、味方・敵の行の左端の色帯
+SCOREBOARD_HEADER = (185, 108, 785, 122)
+SCOREBOARD_ALLY_STRIP = (180, 130, 196, 340)
+SCOREBOARD_ENEMY_STRIP = (180, 400, 196, 610)
+# 試合終了の VICTORY / DEFEAT: 黒い背景の中央に大きな色文字
+END_TEXT = (420, 330, 860, 395)
+END_DARK = (400, 50, 880, 250)
 
 
 def crop(img: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
@@ -109,6 +119,28 @@ def skill_cd_state(region: np.ndarray) -> str:
     return "other"
 
 
+def is_scoreboard(img: np.ndarray) -> bool:
+    header = crop(img, SCOREBOARD_HEADER).min(axis=2)
+    if header.mean() <= 170 or header.std() >= 40:
+        return False
+    # 色帯はチームの色（設定で変えられる）なので、色相は見ずに「鮮やかか」だけを見る
+    for box in (SCOREBOARD_ALLY_STRIP, SCOREBOARD_ENEMY_STRIP):
+        hsv = cv2.cvtColor(crop(img, box), cv2.COLOR_BGR2HSV)
+        if ((hsv[..., 1] > 100) & (hsv[..., 2] > 120)).mean() < 0.5:
+            return False
+    return True
+
+
+def end_screen_hue(img: np.ndarray) -> float | None:
+    if float(cv2.cvtColor(crop(img, END_DARK), cv2.COLOR_BGR2HSV)[..., 2].mean()) > 15:
+        return None
+    hsv = cv2.cvtColor(crop(img, END_TEXT), cv2.COLOR_BGR2HSV)
+    vivid = (hsv[..., 1] > 120) & (hsv[..., 2] > 150)
+    if vivid.mean() < 0.15:
+        return None
+    return float(np.median(hsv[..., 0][vivid]))
+
+
 def read_frame(img: np.ndarray) -> dict:
     hp = hsv_masks(crop(img, HP_BAR))
     # オレンジの文字が暗い帯の上に出る。背景のオレンジ（炎や夕日）と区別するため両方を見る
@@ -127,6 +159,8 @@ def read_frame(img: np.ndarray) -> dict:
         "respawn": respawn,
         "killed": killed,
         "skills": skills if hud else None,
+        "scoreboard": is_scoreboard(img),
+        "end_screen": end_screen_hue(img),
         "skill_cd": {
             name: skill_cd_state(img[SKILL_CD_Y[0]:SKILL_CD_Y[1], x0:x1]) for name, (x0, x1) in SKILL_CD_X.items()
         }
@@ -176,9 +210,10 @@ def make_events(
     """ちらつきでイベントを数えないよう、連続区間で判定する。しきい値は秒で持ち、抽出間隔（2秒ごと・3FPSなど）に合わせて枚数に直す。
 
     - died: in_play 以外が続く区間（キルカメラ中は HUD が消えたり相手の HUD が映ったりする）のうち、
-      dead が min_dead_sec 以上ある区間、または dead を含み min_block_sec 以上続く区間の始まり。
+      dead が min_dead_sec 以上ある区間、または dead を2枚以上含み min_block_sec 以上続く区間の始まり。
       flicker_sec 未満の in_play は区間の一部とみなす。直前の死亡から merge_sec 以内なら同じ死亡とみなす
-    - 試合開始前と、最後に in_play が warmup_sec 続いた後（試合終了画面）は数えない
+    - 試合開始前と、試合終了の VICTORY / DEFEAT 画面より後は数えない。終了画面が見つからなければ、
+      最後に in_play が warmup_sec 続いた後を終了とみなす（終了直前に倒されると、この場合は数え落とす）
     - skill_used: skill_cd が skill_ready_sec の間 ready のあと cooldown に変わり、その後 skill_hold_sec の間に ready に戻らず
       半分以上が cooldown のとき（一瞬の光や暗転は数えない）。同じスロットは skill_gap_sec 空ける。
       録画2本（ドクトリン）で検出した83件をアイコンの連続画像で目視確認し、すべて実際の使用だった（誤検出0件）。
@@ -202,6 +237,10 @@ def make_events(
     if not long_play:
         return events
     started_at, ended_at = long_play[0][0], long_play[-1][1]
+    end_screens = [i for i, r in enumerate(rows) if r.get("end_screen") is not None and i > started_at]
+    if end_screens:
+        ended_at = end_screens[0] - 1
+        events.append({"at_sec": rows[end_screens[0]]["at_sec"], "type": "match_end", "text_hue": rows[end_screens[0]]["end_screen"]})
 
     blocks: list[list[int]] = []
     open_block = False
@@ -218,7 +257,8 @@ def make_events(
     last_death = None
     for block in blocks:
         dead = [i for i in block if rows[i]["state"] == "dead"]
-        if len(dead) < min_dead and not (dead and len(block) >= min_block):
+        # dead が1枚だけの区間は、演出で体力バーが一瞬0に見えたもの（動画から直接読むと JPEG より出やすい）
+        if len(dead) < min_dead and not (len(dead) >= 2 and len(block) >= min_block):
             continue
         t = rows[block[0]]["at_sec"]
         if last_death is not None and t - last_death < merge_sec:
@@ -298,20 +338,32 @@ def skill_events(rows: list[dict], start: int, end: int, ready_n: int, hold_n: i
     return events
 
 
+def frames_of(source: Path, fps: float):
+    """(ファイル名 or None, 時刻, 画像) を順に返す。"""
+    if source.is_file():
+        from video_frames import iter_video
+
+        for at_sec, img in iter_video(source, fps):
+            yield None, at_sec, img
+        return
+    report = json.loads((source / "report.json").read_text(encoding="utf-8"))
+    for frame in report["frames"]:
+        yield frame["file"], frame["at_sec"], cv2.imread(str(source / frame["file"]))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("frames_dir", type=Path)
+    parser.add_argument("source", type=Path, help="フレームのフォルダ（report.json あり）か、動画ファイル")
+    parser.add_argument("--fps", type=float, default=3.0, help="動画から読むときの間隔（既定 3）")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
-    report = json.loads((args.frames_dir / "report.json").read_text(encoding="utf-8"))
     rows = []
-    for frame in report["frames"]:
-        img = cv2.imread(str(args.frames_dir / frame["file"]))
+    for file, at_sec, img in frames_of(args.source, args.fps):
         if img is None or img.shape[:2] != (720, 1280):
-            print(f"1280x720 ではないため飛ばします: {frame['file']}", file=sys.stderr)
+            print(f"1280x720 ではないため飛ばします: {file}", file=sys.stderr)
             continue
-        row = {"file": frame["file"], "at_sec": frame["at_sec"], **read_frame(img)}
+        row = {"file": file, "at_sec": at_sec, **read_frame(img)}
         row["state"] = to_state(row)
         rows.append(row)
 
