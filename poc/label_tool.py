@@ -178,7 +178,7 @@ def load_candidates(hud_dir: Path | None, movement_dir: Path | None, retreat_thr
                     cur["score"] = round((cur["score"] + w["score"]) / 2, 3)
     if hud_dir and (hud_dir / "events.json").exists():
         for e in json.loads((hud_dir / "events.json").read_text(encoding="utf-8")):
-            if e["type"] == "hp_drop":
+            if e["type"] in ("hp_drop", "match_end"):
                 continue  # 被弾はラベルとしてほとんど使われなかったので候補には出さない（候補を絞る特徴量としてだけ使う）
             cat, label = HUD_EVENT_CATEGORY.get(e["type"], ("other", ""))
             if e["type"] in ("skill_used", "skill_lit"):
